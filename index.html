@@ -1,0 +1,725 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Story</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glow-color: #fca3ff;
+            --accent-color: #ff69b4;
+            --dark-color: #0d021a;
+            --soft-white: rgba(255,255,255,0.9);
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background: #000; color: #fff;
+            font-family: 'Libre Baskerville', serif;
+        }
+
+        .container {
+            width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center; text-align: center;
+            position: absolute; top: 0; left: 0;
+            opacity: 1;
+            transition: opacity 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hidden { opacity: 0; pointer-events: none; }
+        .fade-out { opacity: 0 !important; }
+
+        h1, h2 {
+            font-family: 'Cinzel Decorative', cursive;
+            text-shadow: 0 0 10px var(--glow-color), 0 0 20px var(--glow-color);
+        }
+
+        /* --- VFX Backgrounds --- */
+        .vfx-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            overflow: hidden; z-index: -1; pointer-events: none;
+        }
+
+        .heart {
+            position: absolute; bottom: -100px; font-size: 2rem;
+            color: var(--accent-color); animation: float-up 10s linear infinite;
+            text-shadow: 0 0 10px var(--accent-color);
+        }
+        @keyframes float-up { to { transform: translateY(-120vh) rotate(360deg); opacity: 0; } }
+
+        #story-vfx-bg {
+            background: radial-gradient(ellipse at center, rgba(13, 2, 26, 0.85) 0%, rgba(0,0,0,1) 70%);
+            opacity: 0; transition: opacity 2s ease-in;
+            filter: blur(0.6px) saturate(1.1);
+        }
+        .digital-line {
+            position: absolute; top: -100px; width: 1px; height: 50px;
+            background: linear-gradient(to bottom, transparent, var(--glow-color));
+            animation: digital-rain 5s linear infinite;
+            opacity: 0.7;
+        }
+        @keyframes digital-rain { to { transform: translateY(120vh); } }
+
+        /* glowing gradient overlay for luxe look */
+        .luxe-overlay {
+            pointer-events: none; position: absolute; inset: 0; z-index: 2; mix-blend-mode: screen; opacity: 0.22;
+            background: radial-gradient(600px 600px at 20% 20%, rgba(255,180,220,0.12), transparent),
+                          radial-gradient(800px 800px at 80% 80%, rgba(200,120,255,0.08), transparent);
+        }
+
+        /* --- Start Screen --- */
+        #start-screen h1 { font-size: 3.5em; }
+        .char { opacity: 0; animation: char-fade-in 1s forwards; }
+        @keyframes char-fade-in { to { opacity: 1; text-shadow: 0 0 15px var(--glow-color); } }
+
+        #start-btn {
+            font-family: 'Cinzel Decorative', cursive; font-weight: 700;
+            margin-top: 30px; padding: 18px 40px; font-size: 1.5em;
+            cursor: pointer; border: 2px solid #fff; border-radius: 50px;
+            background: transparent; color: #fff;
+            transition: all 0.4s ease; text-shadow: 0 0 5px #fff;
+            animation: pulse-button 3s infinite;
+            z-index: 3;
+        }
+        #start-btn:hover { background: #fff; color: #000; box-shadow: 0 0 30px #fff; transform: scale(1.05); }
+
+        /* --- Story Screen --- */
+        #story-container { transition: opacity 1s ease-in-out; }
+        #story-text { max-width: 900px; font-size: 1.8em; font-style: italic; line-height: 1.6; }
+        .chapter-title {
+            opacity: 0; font-size: 1.2em; color: var(--glow-color);
+            margin-bottom: 1em; animation: fadeIn 2s forwards;
+            transform-origin: center;
+        }
+        .typing-line {
+            white-space: nowrap; overflow: hidden;
+            border-right: .1em solid var(--accent-color);
+            margin: 0 auto 0.8em; letter-spacing: .08em;
+        }
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+        @keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: var(--accent-color); } }
+
+        /* --- Universe Screen --- */
+        #universe-container { background: var(--dark-color); }
+        #particle-canvas { position: absolute; top: 0; left: 0; z-index: 1; }
+        #universe-text { position: relative; z-index: 3; font-size: 2.5em; animation: fadeIn 3s; }
+
+        .shooting-star {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(-45deg, #fff, rgba(255, 255, 255, 0));
+            border-radius: 999px;
+            filter: drop-shadow(0 0 6px #fff);
+            animation: tail 3s ease-in-out infinite, shooting 3s ease-in-out infinite;
+        }
+        @keyframes tail { 0% { width: 0; } 30% { width: 100px; } 100% { width: 0; } }
+        @keyframes shooting { 0% { transform: translateX(0); } 100% { transform: translateX(300px); } }
+        
+        .nebula {
+            position: absolute;
+            width: 400px; height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent-color) 0%, transparent 70%);
+            opacity: 0;
+            animation: nebula-pulse 15s ease-in-out infinite;
+        }
+        @keyframes nebula-pulse {
+            0%, 100% { opacity: 0; transform: scale(0.8); }
+            50% { opacity: 0.14; transform: scale(1.2); }
+        }
+
+        /* heart burst */
+        .heart-burst {
+            position: absolute; width: 8px; height: 8px; border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff 0%, var(--accent-color) 40%, transparent 70%);
+            box-shadow: 0 0 14px var(--glow-color);
+            transform-origin: center;
+        }
+        
+        .popping-heart {
+            position: absolute; font-size: 0; opacity: 0;
+            color: var(--accent-color);
+            text-shadow: 0 0 10px var(--accent-color);
+            animation: pop-fade 1s ease-out forwards;
+        }
+        @keyframes pop-fade {
+            0% { transform: scale(0.2); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .outline-heart {
+            position: absolute;
+            width: 50px; height: 50px;
+            border: 2px solid var(--glow-color);
+            border-radius: 50%;
+            opacity: 0;
+            animation: outline-heart-pulse 3s infinite alternate ease-in-out;
+        }
+        @keyframes outline-heart-pulse {
+            0% { transform: scale(0.8); opacity: 0.5; border-color: var(--glow-color); }
+            50% { transform: scale(1.1); opacity: 0.8; border-color: var(--accent-color); }
+            100% { transform: scale(0.9); opacity: 0.6; border-color: var(--glow-color); }
+        }
+
+        /* confetti */
+        .confetti {
+            position: absolute; width: 10px; height: 18px; opacity: 0.95; transform-origin: center;
+            border-radius: 2px; box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+            animation: confetti-fall linear forwards;
+        }
+        @keyframes confetti-fall {
+            to { transform: translateY(120vh) rotate(600deg); opacity: 0; }
+        }
+
+        /* --- Proposal Popup --- */
+        #proposal-popup {
+            position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            background: rgba(13, 2, 26, 0.92);
+            border: 2px solid var(--glow-color);
+            border-radius: 20px; padding: 30px 50px;
+            box-shadow: 0 0 40px var(--glow-color), 0 0 60px #c37aff;
+            z-index: 1000; max-width: 640px;
+            animation: popIn 0.8s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275), border-glow 4s infinite alternate;
+        }
+        @keyframes border-glow {
+            from { border-color: var(--glow-color); box-shadow: 0 0 40px var(--glow-color); }
+            to { border-color: var(--accent-color); box-shadow: 0 0 50px var(--accent-color); }
+        }
+
+        #proposal-popup h2 { font-size: 2.5em; color: #fceaff; }
+        #proposal-popup p { font-size: 1.2em; line-height: 1.6; font-style: normal; }
+        
+        #no-message { font-size: 0.9em; color: #aaa; margin-top: 15px; height: 20px; transition: opacity 0.5s; }
+
+        .buttons { margin-top: 20px; display: flex; justify-content: center; align-items: center; gap: 20px; }
+        .btn {
+            padding: 15px 35px; border: 2px solid transparent; border-radius: 50px;
+            font-size: 1.2em; font-family: 'Cinzel Decorative', cursive; font-weight: 700;
+            cursor: pointer; transition: all 0.3s ease;
+            color: white;
+            background-size: 300% 100%;
+        }
+        .btn:hover { transform: scale(1.1); }
+        
+        #yes-btn {
+            background-image: linear-gradient(to right, #ff69b4, #fca3ff, #ff69b4);
+            animation: pulse-button 1.5s infinite;
+        }
+        #no-btn {
+            background-color: #333;
+            border: 2px solid #555;
+            position: absolute; /* Still needed for movement */
+        }
+        
+        /* --- Final Screen --- */
+        #final-screen {
+             /* Make background transparent to see universe behind it */
+            background: transparent;
+        }
+
+        #final-screen img {
+            width: 400px; height: 400px;
+            object-fit: cover; border-radius: 50%; border: 5px solid #fff;
+            box-shadow: 0 0 30px #fff, 0 0 50px var(--glow-color);
+            animation: fadeIn 3s, pulse-image 4s infinite alternate ease-in-out;
+            position: relative; /* Needed for z-index context */
+            z-index: 100; /* Ensure image is on top */
+        }
+        #final-screen h1 { 
+            margin-top: 30px; 
+            font-size: 3em; 
+            animation: fadeIn 3s 1s backwards; 
+            position: relative; /* Needed for z-index context */
+            z-index: 101; /* Ensure text is above image and background hearts */
+        }
+
+        /* --- Keyframe Animations --- */
+        @keyframes fadeIn { to { opacity: 1; } }
+        @keyframes popIn { to { transform: translate(-50%, -50%) scale(1); } }
+        @keyframes pulse-button {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 20px var(--accent-color); }
+            50% { transform: scale(1.05); box-shadow: 0 0 30px var(--accent-color); }
+        }
+        @keyframes pulse-image {
+            from { box-shadow: 0 0 30px #fff, 0 0 50px var(--glow-color); }
+            to { box-shadow: 0 0 40px #fff, 0 0 70px var(--glow-color); }
+        }
+
+        /* subtle entrance for scene transitions */
+        .scene-enter { animation: sceneEnter 700ms ease both; }
+        @keyframes sceneEnter { from { transform: translateY(20px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
+
+        /* Make final large hearts appear BEHIND the image */
+        .final-heart { 
+            position: absolute; 
+            pointer-events: none; 
+            filter: drop-shadow(0 0 18px rgba(255,0,150,0.8));
+            z-index: 99; /* Set z-index lower than the image (100) */
+        }
+    </style>
+</head>
+<body>
+    <audio id="story-music" src="story-music.mp3" loop></audio>
+    <audio id="our-song" src="uzzy-song.mp3"></audio>
+    <audio id="reveal-sound" src="magic.mp3"></audio>
+    <audio id="second-song" src="perfect.mp3" loop></audio>
+
+    <div id="hearts-vfx" class="vfx-container"></div>
+    <div id="story-vfx-bg" class="vfx-container"></div>
+    <div class="luxe-overlay"></div>
+
+    <div id="start-screen" class="container">
+        <div>
+            <h1 id="main-title">A Story for Uzma</h1>
+            <button id="start-btn">Begin Our Story</button>
+        </div>
+    </div>
+    
+    <div id="story-container" class="container hidden">
+        <div id="story-text"></div>
+    </div>
+
+    <!-- This container will now persist into the final scene -->
+    <div id="universe-container" class="container hidden">
+        <canvas id="particle-canvas"></canvas>
+        <div id="universe-vfx" class="vfx-container"></div>
+        <h1 id="universe-text">And so, a universe was born...</h1>
+    </div>
+
+    <div id="proposal-popup" class="hidden">
+        <h2>My Dearest Uzzypie...</h2>
+        <p>From the moment you texted me, my world has been a blur of happiness. I miss you every second we're not talking. You've become my joy, my focus, my everything. I can't imagine a single day without my Uzzybear.</p>
+        <p style="font-weight: bold; font-size: 1.5em; margin-top: 20px;">So I have to ask...</p>
+        <h2>Will you be mine?</h2>
+        <div class="buttons">
+            <button id="yes-btn" class="btn">Yes!</button>
+            <button id="no-btn" class="btn">No</button>
+        </div>
+        <p id="no-message"></p>
+    </div>
+
+    <div id="final-screen" class="container hidden">
+        <div>
+            <img src="our-picture.png" alt="Us">
+            <h1>Our universe begins now.</h1>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const elements = {
+            startScreen: document.getElementById('start-screen'),
+            startBtn: document.getElementById('start-btn'),
+            mainTitle: document.getElementById('main-title'),
+            heartsVFX: document.getElementById('hearts-vfx'),
+            storyVFX: document.getElementById('story-vfx-bg'),
+            storyContainer: document.getElementById('story-container'),
+            storyText: document.getElementById('story-text'),
+            universeContainer: document.getElementById('universe-container'),
+            universeText: document.getElementById('universe-text'),
+            universeVFX: document.getElementById('universe-vfx'),
+            proposalPopup: document.getElementById('proposal-popup'),
+            finalScreen: document.getElementById('final-screen'),
+            yesBtn: document.getElementById('yes-btn'),
+            noBtn: document.getElementById('no-btn'),
+            noMessage: document.getElementById('no-message'),
+            storyMusic: document.getElementById('story-music'),
+            ourSong: document.getElementById('our-song'),
+            revealSound: document.getElementById('reveal-sound'),
+            secondSong: document.getElementById('second-song'),
+            canvas: document.getElementById('particle-canvas')
+        };
+
+        const story = [
+            { type: 'chapter', text: 'Chapter I: An Unseen Connection' },
+            { type: 'line', text: `Techbloom 2025. ${new Date('2025-09-25').toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}.` },
+            { type: 'line', text: 'Amidst the chaos of code and circuits,' },
+            { type: 'line', text: `I was at 'Brain Teaser', lost in my own world.` },
+            { type: 'line', text: `You were at 'Snapshot', and you saw me.` },
+            { type: 'line', text: 'I never even knew.' },
+            { type: 'chapter', text: 'Chapter II: The First Message' },
+            { type: 'line', text: `A text about results was all it took.` },
+            { type: 'line', text: `Then, your message about our college winning...`},
+            { type: 'line', text: `That was the green flag.` },
+            { type: 'line', text: 'That was the spark.' },
+            { type: 'chapter', text: 'Chapter III: A New Universe' },
+            { type: 'line', text: `From 'friends' to late-night chats...` },
+            { type: 'line', text: `...to something more, in just a heartbeat.` },
+            { type: 'line', text: 'In one week, my entire world changed.' },
+            { type: 'line', text: 'Its center became you, Uzma.' }
+        ];
+
+        // --- Particle Universe Logic ---
+        const ctx = elements.canvas.getContext('2d');
+        let particles = [];
+        let animationFrameId;
+        const setupCanvas = () => { elements.canvas.width = window.innerWidth; elements.canvas.height = window.innerHeight; };
+        const initParticles = () => {
+            particles = [];
+            let num = Math.floor((elements.canvas.width * elements.canvas.height) / 9000);
+            for (let i = 0; i < num; i++) {
+                let size = Math.random() * 2 + 1;
+                let x = Math.random() * (innerWidth - size * 2) + size;
+                let y = Math.random() * (innerHeight - size * 2) + size;
+                let dirX = (Math.random() * .6) - .3, dirY = (Math.random() * .6) - .3;
+                particles.push({x, y, dirX, dirY, size, color: 'rgba(252, 163, 255, 0.9)'});
+            }
+        };
+        const connectParticles = () => {
+            for(let a=0; a<particles.length; a++) for (let b=a; b<particles.length; b++) {
+                let dx = particles[a].x - particles[b].x;
+                let dy = particles[a].y - particles[b].y;
+                let dist = dx*dx + dy*dy;
+                let threshold = (innerWidth/6)*(innerHeight/6);
+                if (dist < threshold) {
+                    ctx.strokeStyle=`rgba(252, 163, 255, ${Math.max(0, 1-(dist/12000))})`;
+                    ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(particles[a].x, particles[a].y); ctx.lineTo(particles[b].x, particles[b].y); ctx.stroke();
+                }
+            }
+        };
+        const animateParticles = () => {
+            ctx.clearRect(0,0,innerWidth, innerHeight);
+            for(let p of particles) {
+                if(p.x<0||p.x>innerWidth)p.dirX=-p.dirX; if(p.y<0||p.y>innerHeight)p.dirY=-p.dirY;
+                p.x+=p.dirX; p.y+=p.dirY;
+                ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fillStyle=p.color; ctx.fill();
+            }
+            connectParticles();
+            animationFrameId = requestAnimationFrame(animateParticles);
+        };
+        const startUniverse = () => { setupCanvas(); initParticles(); animateParticles(); window.addEventListener('resize', resizeHandler); createUniverseVFX(); };
+        const stopUniverse = () => { cancelAnimationFrame(animationFrameId); if(elements.universeVFX) { elements.universeVFX.innerHTML = ''; } window.removeEventListener('resize', resizeHandler); if(elements._shootingInterval) { clearInterval(elements._shootingInterval); } };
+        const resizeHandler = () => { setupCanvas(); initParticles(); };
+
+        // --- Luxurious VFX helpers ---
+        const createVFX = (container, type, count) => {
+            if (!container) return;
+            container.innerHTML = '';
+            for(let i=0; i<count; i++) {
+                const el = document.createElement('div');
+                if (type === 'heart') {
+                    el.className = 'heart'; el.innerHTML = '❤';
+                    el.style.left = `${Math.random() * 100}vw`;
+                    el.style.animationDuration = `${Math.random() * 5 + 5}s`;
+                    el.style.animationDelay = `${Math.random() * 5}s`;
+                    el.style.fontSize = `${Math.random() * 2 + 0.8}rem`;
+                    el.style.opacity = `${Math.random() * 0.7 + 0.3}`; // Varying initial opacity
+                } else if (type === 'digital-line') {
+                    el.className = 'digital-line';
+                    el.style.left = `${Math.random() * 100}vw`;
+                    el.style.animationDelay = `${Math.random()*5}s`;
+                    el.style.animationDuration = `${Math.random()*3+2}s`;
+                }
+                container.appendChild(el);
+            }
+        };
+
+        const spawnHeartBurst = (x, y, count = 18, sizeBase = 8) => {
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'heart-burst';
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 180 + 80;
+                el.style.left = `${x}px`;
+                el.style.top = `${y}px`;
+                const dx = Math.cos(angle) * speed;
+                const dy = Math.sin(angle) * speed;
+                const dur = Math.random() * 1300 + 800;
+                const s = (Math.random() * 0.9 + 0.6) * sizeBase;
+                el.style.width = `${s}px`; el.style.height = `${s}px`;
+                el.style.transition = `transform ${dur}ms cubic-bezier(.2,.9,.2,1), opacity ${dur}ms ease`;
+                document.body.appendChild(el);
+                requestAnimationFrame(()=>{
+                    el.style.transform = `translate(${dx}px, ${dy}px) scale(0.9)`;
+                    el.style.opacity = '0';
+                });
+                setTimeout(()=> el.remove(), dur + 50);
+            }
+        };
+
+        const createPoppingHearts = (x, y, count = 5) => {
+            for (let i = 0; i < count; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'popping-heart';
+                heart.innerHTML = '❤';
+                heart.style.left = `${x + (Math.random() - 0.5) * 50}px`;
+                heart.style.top = `${y + (Math.random() - 0.5) * 50}px`;
+                heart.style.animationDelay = `${Math.random() * 0.2}s`;
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 1000);
+            }
+        };
+
+        const createOutlineHeart = (x, y, size = 50) => {
+            const heart = document.createElement('div');
+            heart.className = 'outline-heart';
+            heart.style.left = `${x - size / 2}px`;
+            heart.style.top = `${y - size / 2}px`;
+            heart.style.width = `${size}px`;
+            heart.style.height = `${size}px`;
+            heart.style.animationDuration = `${Math.random() * 2 + 2}s`;
+            heart.style.animationDelay = `${Math.random() * 1}s`;
+            document.body.appendChild(heart);
+            // Have them fade out more gracefully
+            setTimeout(() => {
+                heart.style.transition = 'opacity 1s ease';
+                heart.style.opacity = '0';
+                setTimeout(() => heart.remove(), 1000);
+            }, 4000);
+        };
+
+        const spawnConfetti = (count = 30) => {
+            const colors = ['#ff69b4','#fca3ff','#ffd1e8','#c37aff','#fff'];
+            for (let i=0;i<count;i++){
+                const el = document.createElement('div'); el.className = 'confetti';
+                el.style.left = `${Math.random()*100}vw`;
+                el.style.top = `${-Math.random()*20-5}vh`;
+                el.style.background = colors[Math.floor(Math.random()*colors.length)];
+                el.style.transform = `rotate(${Math.random()*360}deg)`;
+                el.style.width = `${Math.random()*10+6}px`;
+                el.style.height = `${Math.random()*18+8}px`;
+                el.style.animationDuration = `${Math.random()*2000+2000}ms`;
+                document.body.appendChild(el);
+                setTimeout(()=> el.remove(), 5000);
+            }
+        };
+
+        const popGlow = (x, y, size=200) => {
+            const glow = document.createElement('div');
+            glow.style.position='absolute'; glow.style.left=`${x-size/2}px`; glow.style.top=`${y-size/2}px`;
+            glow.style.width=`${size}px`; glow.style.height=`${size}px`;
+            glow.style.borderRadius='50%';
+            glow.style.background=`radial-gradient(circle, rgba(255,200,255,0.18), rgba(255,160,230,0.06) 40%, transparent 60%)`;
+            glow.style.zIndex='1100'; glow.style.pointerEvents='none';
+            glow.style.transition='opacity 800ms ease, transform 800ms ease';
+            document.body.appendChild(glow);
+            requestAnimationFrame(()=>{ glow.style.opacity='0'; glow.style.transform='scale(1.4)'; });
+            setTimeout(()=>glow.remove(), 900);
+        };
+
+        const createUniverseVFX = () => {
+            if (!elements.universeVFX) return;
+            // Add Nebulas
+            for (let i = 0; i < 3; i++) {
+                const nebula = document.createElement('div');
+                nebula.className = 'nebula';
+                nebula.style.left = `${Math.random() * 70}%`;
+                nebula.style.top = `${Math.random() * 70}%`;
+                nebula.style.animationDelay = `${Math.random() * 5}s`;
+                nebula.style.opacity = 0.02 + Math.random()*0.08;
+                elements.universeVFX.appendChild(nebula);
+            }
+            // Add Shooting Stars (use interval handle so we can clear on stop)
+            elements._shootingInterval = setInterval(() => {
+                const star = document.createElement('div');
+                star.className = 'shooting-star';
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.left = `-${Math.random() * 100}%`;
+                star.style.opacity = Math.random()*0.9+0.1;
+                elements.universeVFX.appendChild(star);
+                setTimeout(() => star.remove(), 3500);
+            }, 2200);
+        };
+
+        // --- Main Application Flow ---
+        let proposalShown = false;
+        let noButtonTries = 0;
+
+        const fadeAudio = (audio, fadeOut) => new Promise(resolve => {
+            let vol = fadeOut ? audio.volume : 0;
+            if (!fadeOut) { audio.volume = 0; audio.play().catch(console.error); }
+            const interval = setInterval(() => {
+                vol = fadeOut ? vol - 0.06 : vol + 0.06;
+                if (vol >= 1 || vol <= 0) {
+                    vol = Math.max(0, Math.min(1, vol)); audio.volume = vol; clearInterval(interval);
+                    if (fadeOut) audio.pause();
+                    resolve();
+                } else { audio.volume = vol; }
+            }, 80);
+        });
+
+        const typeStory = async () => {
+            for (const item of story) {
+                if (item.type === 'chapter') {
+                    elements.storyContainer.classList.add('fade-out');
+                    await new Promise(r => setTimeout(r, 600));
+                    elements.storyText.innerHTML = '';
+                    const p = document.createElement('p');
+                    p.className = 'chapter-title scene-enter'; p.textContent = item.text;
+                    elements.storyText.appendChild(p);
+
+                    const centerX = window.innerWidth/2; const centerY = window.innerHeight/2;
+                    popGlow(centerX, centerY, 420);
+                    spawnHeartBurst(centerX, centerY, 26, 14);
+                    spawnConfetti(24);
+
+                    elements.storyContainer.classList.remove('fade-out');
+                    await new Promise(r => setTimeout(r, 2000));
+                } else {
+                    const p = document.createElement('p');
+                    p.className = 'typing-line';
+                    elements.storyText.appendChild(p);
+                    const duration = item.text.length * 0.06;
+                    p.style.animation = `typing ${duration}s steps(${item.text.length}, end) forwards, blink-caret .75s step-end infinite`;
+                    p.textContent = item.text;
+
+                    if (item.text.toLowerCase().includes('uzma') || item.text.toLowerCase().includes('uzzy')) {
+                        setTimeout(()=>{
+                            const rect = p.getBoundingClientRect();
+                            spawnHeartBurst(rect.left + rect.width/2, rect.top + rect.height/2, 10, 8);
+                        }, duration*900);
+                    }
+
+                    await new Promise(r => setTimeout(r, duration * 1000 + 800));
+                    p.style.borderRight = 'none';
+                }
+            }
+        };
+
+        const animateTitle = () => {
+            elements.mainTitle.innerHTML = elements.mainTitle.textContent.split('').map((char, i) =>
+                `<span class="char" style="animation-delay:${i*0.06}s">${char === ' ' ? '&nbsp;' : char}</span>`
+            ).join('');
+        };
+
+        // --- Initial Setup ---
+        animateTitle();
+        createVFX(elements.heartsVFX, 'heart', 28);
+
+        elements.startBtn.addEventListener('click', async () => {
+            fadeAudio(elements.storyMusic, false);
+            elements.startScreen.classList.add('hidden');
+            elements.storyVFX.style.opacity = '1';
+            createVFX(elements.storyVFX, 'digital-line', 36);
+            elements.storyContainer.classList.remove('hidden');
+
+            await typeStory();
+            await new Promise(r => setTimeout(r, 700));
+
+            await fadeAudio(elements.storyMusic, true);
+            elements.storyContainer.classList.add('hidden');
+            elements.storyVFX.style.opacity = '0';
+
+            // Transition to Universe screen
+            elements.universeContainer.classList.remove('hidden');
+            elements.universeText.style.opacity = '1'; // Make text visible
+            startUniverse();
+            await new Promise(r => setTimeout(r, 1500));
+
+            fadeAudio(elements.ourSong, false);
+            elements.ourSong.addEventListener('timeupdate', () => {
+                if (elements.ourSong.duration && !proposalShown && elements.ourSong.currentTime > elements.ourSong.duration - 20) {
+                    elements.proposalPopup.classList.remove('hidden');
+                    proposalShown = true;
+                    spawnConfetti(12);
+                    spawnHeartBurst(window.innerWidth/2, window.innerHeight/2, 18, 10);
+                }
+            });
+        });
+
+        elements.noBtn.addEventListener('mouseover', () => {
+            noButtonTries++;
+            if (noButtonTries >= 3) {
+                elements.noBtn.remove();
+                elements.noMessage.textContent = `I think you meant to click the other one...`;
+                elements.noMessage.style.opacity = '1';
+                popGlow(window.innerWidth/2, window.innerHeight/2, 360);
+                spawnHeartBurst(window.innerWidth/2, window.innerHeight/2, 24, 12);
+                spawnConfetti(18);
+                return;
+            }
+            elements.noMessage.textContent = `Try: ${noButtonTries}/3`;
+            elements.noMessage.style.opacity = '1';
+            setTimeout(() => elements.noMessage.style.opacity = '0', 1000);
+
+            const maxLeft = Math.max(window.innerWidth - 160, 60);
+            const maxTop = Math.max(window.innerHeight - 120, 60);
+            elements.noBtn.style.left = `${Math.random() * maxLeft}px`;
+            elements.noBtn.style.top = `${Math.random() * maxTop}px`;
+        });
+
+        elements.yesBtn.addEventListener('click', async () => {
+            try {
+                elements.revealSound.currentTime = 0; elements.revealSound.play().catch(console.error);
+            } catch (e) { console.error(e); }
+
+            // Amplify VFX for the "Yes!" moment
+            spawnConfetti(80); // More confetti
+            spawnHeartBurst(window.innerWidth/2, window.innerHeight/2, 70, 16);
+            popGlow(window.innerWidth/2, window.innerHeight/2, 800);
+            createPoppingHearts(window.innerWidth/2, window.innerHeight/2, 15);
+
+            // Hide the proposal popup
+            elements.proposalPopup.classList.add('hidden');
+            
+            // Fade out the "And so, a universe was born..." text
+            elements.universeText.style.transition = 'opacity 1s ease';
+            elements.universeText.style.opacity = '0';
+
+            await new Promise(r => setTimeout(r, 900));
+
+            // Show the final screen
+            elements.finalScreen.classList.remove('hidden');
+            elements.finalScreen.classList.add('scene-enter');
+
+            // Cross-fade the music
+            await fadeAudio(elements.ourSong, true);
+            await new Promise(r => setTimeout(r, 150));
+            fadeAudio(elements.secondSong, false);
+
+            // Create many floating hearts for the background
+            createVFX(elements.heartsVFX, 'heart', 80);
+
+            // Add large decorative hearts BEHIND the image
+            for (let i=0;i<5;i++){
+                const big = document.createElement('div'); big.className='final-heart'; big.innerHTML='❤';
+                const s = 120 + i*40;
+                big.style.fontSize = `${s}px`;
+                big.style.left = `${10 + i*18}%`;
+                big.style.top = `${20 + i*10}%`;
+                big.style.opacity = `${0.9 - i*0.12}`;
+                big.style.transform = `rotate(${i*8}deg)`;
+                document.body.appendChild(big);
+                big.animate([{transform:'translateY(0px)'},{transform:`translateY(-40px)`},{transform:'translateY(0px)'}],{duration:6000+ i*500, iterations:Infinity, direction:'alternate', easing:'ease-in-out'});
+            }
+
+            const img = elements.finalScreen.querySelector('img');
+            const rect = img.getBoundingClientRect();
+            spawnHeartBurst(rect.left + rect.width/2, rect.top + rect.height/2, 40, 10);
+
+            // NEW: Sync more heart animations with the second song
+            elements.secondSong.addEventListener('timeupdate', () => {
+                const currentTime = elements.secondSong.currentTime;
+                const duration = elements.secondSong.duration;
+
+                if (!duration) return; // Avoid running if duration is not known
+
+                // Every 2 seconds, create a cluster of popping hearts
+                if (Math.floor(currentTime) % 2 === 0 && Math.floor(currentTime) !== elements._lastPopTime) {
+                    createPoppingHearts(Math.random() * window.innerWidth, Math.random() * window.innerHeight, 7);
+                    elements._lastPopTime = Math.floor(currentTime);
+                }
+
+                // Every 3.5 seconds, create a glowing outline heart
+                if (Math.floor(currentTime * 2) % 7 === 0 && Math.floor(currentTime * 2) !== elements._lastOutlineTime) {
+                    createOutlineHeart(Math.random() * window.innerWidth, Math.random() * window.innerHeight, Math.random() * 80 + 40);
+                    elements._lastOutlineTime = Math.floor(currentTime * 2);
+                }
+            });
+
+            window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+        });
+
+        window.addEventListener('beforeunload', ()=>{
+            [elements.storyMusic, elements.ourSong, elements.revealSound, elements.secondSong].forEach(a=>{ try{ a.pause(); }catch(e){} });
+        });
+    });
+    </script>
+</body>
+</html>
